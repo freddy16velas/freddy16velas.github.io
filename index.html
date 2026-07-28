@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Proyecto de Redes | Freddy Velásquez</title>
+
+<style>
+
+:root{
+--accent:#1f6feb;
+--muted:#6b7280;
+font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial
+}
+
+body{
+margin:0;
+background:#f7f9fc;
+color:#0f1724
+}
+
+.wrap{
+max-width:980px;
+margin:40px auto;
+padding:24px;
+background:#fff;
+border-radius:12px;
+box-shadow:0 6px 24px rgba(15,23,36,0.08)
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap
+}
+
+header h1{
+margin:0;
+font-size:22px
+}
+
+.meta{
+color:var(--muted);
+font-size:14px
+}
+
+.card{
+border:1px solid #eef2f7;
+padding:16px;
+border-radius:10px;
+margin-top:18px;
+background:#fff;
+box-shadow:0 4px 16px rgba(0,0,0,0.05)
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+gap:12px
+}
+
+section{
+margin-top:22px
+}
+
+img{
+width:100%;
+border-radius:10px;
+margin:15px 0;
+box-shadow:0 4px 12px rgba(0,0,0,0.1)
+}
+
+pre{
+background:#0d1117;
+color:#e6edf3;
+padding:14px;
+border-radius:8px;
+overflow:auto;
+font-size:14px
+}
+
+footer{
+margin-top:30px;
+font-size:13px;
+color:var(--muted)
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<header>
+
+<div>
+<h1>PROYECTO DE TELECOMUNICACIONES</h1>
+<div class="meta">Universidad Galileo – IDEA</div>
+</div>
+
+<div style="text-align:right">
+<div><b>Freddy Alejandro Velásquez Soto</b></div>
+<div class="meta">Carné: 17006143</div>
+</div>
+
+</header>
+
+<div class="card">
+
+<strong>Datos generales</strong>
+
+<div class="grid" style="margin-top:10px">
+
+<div>
+<div class="meta">Curso</div>
+<div>Telecomunicaciones III</div>
+</div>
+
+<div>
+<div class="meta">Tutor</div>
+<div>Jose Enrique Marizuya Telon</div>
+</div>
+
+<div>
+<div class="meta">Centro de estudios</div>
+<div>CEI</div>
+</div>
+
+<div>
+<div class="meta">Carrera</div>
+<div>Licenciatura en Tecnología y Administración de Telecomunicaciones</div>
+</div>
+
+</div>
+
+</div>
+
+<section>
+
+<h2>Introducción</h2>
+
+<div class="card">
+<p>
+La telefonía IP se ha consolidado como una de las tecnologías fundamentales dentro de las redes de telecomunicaciones modernas, permitiendo sustituir la infraestructura tradicional de conmutación de circuitos por soluciones basadas en protocolos abiertos sobre redes IP. Dentro de este contexto, garantizar la disponibilidad continua del servicio de voz se ha convertido en un requisito crítico para entornos empresariales, donde una interrupción en la plataforma de comunicaciones puede representar pérdidas operativas significativas.
+</p>
+
+<p>
+El presente proyecto tiene como finalidad diseñar e implementar una plataforma de <strong>Alta Disponibilidad SIP</strong>, compuesta por tres máquinas virtuales interconectadas bajo el sistema operativo Debian 12 (Bookworm): un nodo centralizado ejecutando <strong>Kamailio</strong> como proxy y registrador SIP, respaldado por una base de datos <strong>MariaDB</strong> para la persistencia de usuarios y ubicaciones; y dos nodos <strong>FreeSWITCH</strong> configurados en esquema de balanceo y respaldo (failover), encargados del procesamiento real de las llamadas.
+</p>
+
+<p>
+Durante el desarrollo del proyecto se abordaron tareas de virtualización con VirtualBox, instalación y configuración de los sistemas operativos base, asignación de direcciones IP estáticas, despliegue de los repositorios y paquetes de Kamailio y FreeSWITCH, aprovisionamiento del esquema relacional en MariaDB, configuración de perfiles SIP (Sofia), y pruebas funcionales de registro y establecimiento de llamadas mediante el cliente softphone Zoiper, validando así el correcto funcionamiento extremo a extremo del clúster.
+</p>
+
+<p>
+La solución implementada permite comprender de forma práctica conceptos clave de las redes de telecomunicaciones actuales, tales como el protocolo de señalización SIP, el enrutamiento y balanceo de tráfico de voz, la persistencia de datos en sistemas de comunicación, y los mecanismos de redundancia que garantizan la continuidad del servicio ante fallos de un nodo dentro de una arquitectura distribuida.
+</p>
+</div>
+</section>
+<section>
+<h2>Objetivos Específicos</h2>
+<div class="card">
+<ul>
+<li>Virtualizar e implementar tres máquinas con Debian 12, asignando direcciones IP estáticas que permitan la interconexión estable entre los nodos del clúster de alta disponibilidad SIP.</li>
+<li>Configurar un proxy y registrador SIP con Kamailio, integrado a una base de datos MariaDB, para gestionar de forma centralizada la autenticación, el registro de usuarios y el enrutamiento de llamadas.</li>
+<li>Desplegar dos servidores FreeSWITCH en esquema de balanceo y respaldo (failover), y validar el funcionamiento extremo a extremo de la plataforma mediante pruebas de registro y llamadas con el cliente Zoiper.</li>
+</ul>
+</div>
+</section>
+<section>
+<h2>Fase 1 – Instalación de VirtualBox</h2>
+
+<div class="card">
+<p>
+VirtualBox es una herramienta de virtualización que permite ejecutar sistemas operativos dentro de máquinas virtuales. Esta aplicación facilita la creación de laboratorios de redes sin necesidad de disponer de varios equipos físicos.
+</p>
+
+<h4>Pasos de instalación</h4>
+<ol>
+<li>Ingresar al sitio oficial de VirtualBox.</li>
+<li>Acceder a la sección de descargas.</li>
+<li>Descargar la versión compatible con Windows.</li>
+<li>Ejecutar el instalador.</li>
+<li>Presionar Next en cada pantalla del asistente.</li>
+<li>Aceptar la instalación de los controladores de red virtual.</li>
+<li>Presionar Install.</li>
+<li>Esperar la finalización del proceso.</li>
+<li>Abrir VirtualBox para verificar su correcto funcionamiento.</li>
+</ol>
+
+<img src="Instalaciondevirtualbox.JPG">
+<p class="meta" style="text-align:center">
+Figura 1. Máquina virtual ejecutándose en VirtualBox.
+</p>
+</div>
+</section>
+
+<section>
+<h2>Fase 2 – Instalación de Debian 12 (Alta Disponibilidad SIP)</h2>
+
+<div class="card">
+<p>
+El proyecto de <strong>Alta Disponibilidad SIP</strong> requiere obligatoriamente la instalación y despliegue de <strong>3 máquinas virtuales</strong> independientes para garantizar la redundancia de los servicios de voz sobre IP (nodos de telefonía y balanceador de carga). En esta fase se detalla el procedimiento base para preparar cada uno de estos entornos utilizando Debian 12 (Bookworm).
+</p>
+
+<h4>Procedimiento de instalación paso a paso</h4>
+<ol>
+<li>Descargar la imagen ISO Netinst o completa de Debian 12 desde el sitio web oficial.</li>
+<li>En VirtualBox, crear tres entornos virtuales nuevos asignando a cada uno un nombre descriptivo (ej. <em>Proyecto-Maquina1</em>, <em>Proyecto-Maquina2</em>, <em>Proyecto-Maquina3</em>).</li>
+<li>Asignar un mínimo de 2048 MB de memoria RAM y 20 GB de almacenamiento en disco dinámico para cada máquina virtual.</li>
+<li>Configurar el adaptador de red en modo "Puente" (Bridged) o "Red Interna" según la topología para permitir la interconexión SIP.</li>
+<li>Montar la ISO de Debian 12 en la unidad óptica virtual e iniciar el sistema.</li>
+<li>Seleccionar la opción <strong>Graphical Install</strong> (Instalación Gráfica) en el menú de arranque.</li>
+<li>Configurar el idioma, la ubicación geográfica y la distribución del teclado.</li>
+<li>Definir el nombre del host para identificar la máquina en la red y configurar el dominio.</li>
+<li>Establecer la contraseña del usuario administrador (<code>root</code>) y crear la cuenta de usuario principal del sistema.</li>
+<li>Elegir el particionado guiado utilizando todo el disco y confirmar la escritura de los cambios.</li>
+<li>En la selección de programas (Software selection), desmarcar el entorno de escritorio para mantener el sistema optimizado y marcar únicamente **Servidor SSH** y **Utilidades estándar del sistema**.</li>
+<li>Instalar el cargador de arranque GRUB en el disco principal asignado.</li>
+<li>Finalizar el proceso, retirar la ISO virtual y reiniciar para arrancar el nuevo sistema Debian 12.</li>
+</ol>
+
+<img src="instalacionDebian.JPG">
+<p class="meta" style="text-align:center">
+Figura 2. Proceso de instalación guiada del sistema operativo Debian 12.
+</p>
+</div>
+</section>
+<section>
+<h2>Fase 3 – Actualización del Sistema y Herramientas Base</h2>
+
+<div class="card">
+<p>
+Una vez completada la instalación base de Debian 12 en las máquinas virtuales, es fundamental actualizar los repositorios y el sistema operativo. Esto garantiza contar con los últimos parches de seguridad, estabilidad y compatibilidad antes de proceder con las configuraciones avanzadas del clúster de alta disponibilidad.
+</p>
+
+<p>
+Asimismo, se requiere la instalación de un conjunto de herramientas esenciales de administración, redes y diagnóstico que facilitarán la gestión del servidor desde la línea de comandos.
+</p>
+
+<h4>Comandos utilizados</h4>
+<pre>
+sudo apt update
+sudo apt upgrade -y
+sudo apt install sudo curl wget git net-tools vim unzip gnupg2 lsb-release -y
+</pre>
+
+<h4>Procedimiento ejecutado</h4>
+<ol>
+<li>
+<strong>Actualización de repositorios (<code>sudo apt update</code>):</strong> Sincroniza el índice de paquetes locales con los repositorios oficiales de Debian para conocer las versiones más recientes disponibles.
+</li>
+<li>
+<strong>Actualización de paquetes (<code>sudo apt upgrade -y</code>):</strong> Descarga e instala las actualizaciones de software y parches del sistema operativo sin requerir confirmación manual.
+</li>
+<li>
+<strong>Instalación de utilidades esenciales:</strong> Se añade soporte para comandos críticos de red (<code>net-tools</code>), editores de texto avanzados (<code>vim</code>), herramientas de descarga (<code>curl</code>, <code>wget</code>), control de versiones (<code>git</code>), descompresión (<code>unzip</code>) y gestión de claves y repositorios externos (<code>gnupg2</code>, <code>lsb-release</code>).
+</li>
+</ol>
+
+<p>
+Al finalizar este proceso, los nodos quedan preparados con el entorno de software óptimo y las herramientas de red necesarias para la intercomunicación del servicio SIP.
+</p>
+</div>
+</section>
+<section>
+<h2>Fase 4 – Configuración de Red, Identidad y Conectividad de los Nodos</h2>
+
+<div class="card">
+<h3>Parte 1 – Configuración del Adaptador Puente (Bridge) en las VMs</h3>
+<p>
+Para garantizar que las tres máquinas virtuales (<em>Proyecto-Maquina1</em>, <em>Proyecto-Maquina2</em> y <em>Proyecto-Maquina3</em>) puedan comunicarse de manera transparente y simular un entorno real de red física, es obligatorio configurar sus interfaces en modo <strong>Adaptador puente (Bridged)</strong>. Esto vincula directamente la tarjeta virtual al hardware físico del anfitrión.
+</p>
+
+<h4>Procedimiento en VirtualBox:</h4>
+<ol>
+<li>Abrir el menú de <strong>Configuración</strong> de la máquina virtual seleccionada.</li>
+<li>Ir al apartado de <strong>Red</strong> y situarse sobre la pestaña del <em>Adaptador 1</em>.</li>
+<li>Habilitar el adaptador y seleccionar <strong>Adaptador puente</strong> en el campo <em>Conectar a</em>.</li>
+<li>Seleccionar la tarjeta de red física del equipo real en la casilla <em>Nombre</em>.</li>
+<li>Verificar en las opciones avanzadas la asignación de una dirección MAC única para evitar colisiones ARP.</li>
+</ol>
+
+<img src="configadp1.JPG">
+<p class="meta" style="text-align:center">
+Figura 4. Asignación de adaptador puente en modo promiscuo denegado para Proyecto-Maquina1.
+</p>
+
+<div class="grid" style="margin-top:20px">
+<div>
+<img src="configadp2.JPG">
+<p class="meta" style="text-align:center">
+Figura 5. Validación de puente y MAC única en Proyecto-Maquina2.
+</p>
+</div>
+
+<div>
+<img src="configadp3.JPG">
+<p class="meta" style="text-align:center">
+Figura 6. Validación de puente y MAC única en Proyecto-Maquina3.
+</p>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h3>Parte 2 – Configuración del Nombre de Host (Hostname)</h3>
+<p>
+Dentro de un esquema de clúster de alta disponibilidad, la identidad lógica de cada servidor es fundamental para que los servicios reconozcan su rol. Se procedió a modificar el archivo de configuración del sistema para asignar los nombres correspondientes que identificarán unívocamente a cada instancia de Debian en la red.
+</p>
+
+<h4>Comandos utilizados:</h4>
+<pre>
+sudo hostnamectl set-hostname [nombre-nodo]
+sudo nano /etc/hostname
+</pre>
+
+<div class="grid">
+<div>
+<img src="hosnamefreeswitch1.JPG">
+<p class="meta" style="text-align:center">
+Figura 7. Configuración del nombre del primer nodo de telefonía (FreeSwitch-1).
+</p>
+</div>
+
+<div>
+<img src="hosnamefreeswitch2.JPG">
+<p class="meta" style="text-align:center">
+Figura 8. Configuración del nombre del segundo nodo redundante (FreeSwitch-2).
+</p>
+</div>
+</div>
+
+<div style="margin-top:20px; text-align:center;">
+<img src="hosnamekamalio.JPG" style="max-width:600px; display:inline-block;">
+<p class="meta">
+Figura 9. Configuración del hostname del nodo balanceador de carga proxy SIP (Kamailio).
+</p>
+</div>
+</div>
+
+<div class="card">
+<h3>Parte 3 – Verificación de Direccionamiento IP Local</h3>
+<p>
+Una vez encendidos los entornos y tras el proceso de arranque de Debian 12, se requiere validar el direccionamiento IP que el adaptador puente ha asignado a las interfaces locales de red de cada máquina invitada.
+</p>
+
+<h4>Comando utilizado:</h4>
+<pre>
+ip a
+</pre>
+
+<p>
+La ejecución de este comando permite listar las interfaces disponibles (por lo general denominadas <code>enp0s3</code>) y comprobar que el estado de la línea sea <em>UP</em> y cuente con un segmento IP válido.
+</p>
+
+<img src="ipa1.JPG">
+<p class="meta" style="text-align:center">
+Figura 10. Consulta de interfaz de red local en el Nodo Proyecto-Maquina1.
+</p>
+
+<div class="grid" style="margin-top:20px">
+<div>
+<img src="ipa2.JPG">
+<p class="meta" style="text-align:center">
+Figura 11. Detalle del direccionamiento IP asignado al Nodo Proyecto-Maquina2.
+</p>
+</div>
+
+<div>
+<img src="ipa3.JPG">
+<p class="meta" style="text-align:center">
+Figura 12. Detalle del direccionamiento IP asignado al Nodo Proyecto-Maquina3.
+</p>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h3>Parte 4 – Pruebas de Conectividad con PING</h3>
+<p>
+El paso crítico final para declarar la infraestructura base lista consiste en realizar pruebas ICMP utilizando la herramienta de diagnóstico <code>ping</code>. Estas pruebas se ejecutan de manera cruzada entre los nodos virtuales y hacia la puerta de enlace predeterminada o hosts externos para verificar que no existan pérdidas de paquetes y que el retardo sea mínimo.
+</p>
+
+<h4>Comando utilizado:</h4>
+<pre>
+ping -c 4 [Dirección-IP-Destino]
+</pre>
+
+<img src="ping1.JPG">
+<p class="meta" style="text-align:center">
+Figura 13. Envío de eco ICMP desde Proyecto-Maquina1 hacia el gateway de la red.
+</p>
+
+<div class="grid" style="margin-top:20px">
+<div>
+<img src="ping2.JPG">
+<p class="meta" style="text-align:center">
+Figura 14. Diagnóstico de conectividad e intercomunicación desde Proyecto-Maquina2.
+</p>
+</div>
+
+<div>
+<img src="ping3.JPG">
+<p class="meta" style="text-align:center">
+Figura 15. Verificación final de flujo bidireccional y resolución desde Proyecto-Maquina3.
+</p>
+</div>
+</div>
+
+<p style="margin-top:15px">
+Los reportes estadísticos reflejan un <strong>0% de paquetes perdidos</strong> en todas las ejecuciones, confirmando que la topología física y de software es estable y los tres nodos disponen de perfecta visibilidad mutua en la red local.
+</p>
+</div>
+</section>
+<div class="card">
+<h3>Parte 5 – Configuración del Archivo de Hosts</h3>
+<p>
+Para permitir la resolución de nombres local entre los nodos del clúster sin depender de un servidor DNS externo, es necesario mapear estáticamente las direcciones IP con sus respectivos nombres de host (hostnames) en el archivo de configuración interna de cada máquina virtual.
+</p>
+
+<h4>Tabla de Direccionamiento e Identidad de los Nodos</h4>
+<table border="1" width="100%" cellspacing="0" cellpadding="8" style="border-collapse: collapse; border: 1px solid #eef2f7; margin-bottom: 20px; text-align: left;">
+<tr style="background-color: #f7f9fc;">
+<th style="border: 1px solid #eef2f7;">Dirección IP</th>
+<th style="border: 1px solid #eef2f7;">Nombre del Host (Hostname)</th>
+<th style="border: 1px solid #eef2f7;">Rol en el Clúster SIP</th>
+</tr>
+<tr>
+<td style="border: 1px solid #eef2f7;"><strong>192.168.1.29</strong></td>
+<td style="border: 1px solid #eef2f7;"><code>freeswitch-1</code></td>
+<td style="border: 1px solid #eef2f7;">Nodo de Telefonía Principal (Activo)</td>
+</tr>
+<tr>
+<td style="border: 1px solid #eef2f7;"><strong>192.168.1.30</strong></td>
+<td style="border: 1px solid #eef2f7;"><code>freeswitch2</code></td>
+<td style="border: 1px solid #eef2f7;">Nodo de Telefonía Redundante (Pasivo)</td>
+</tr>
+<tr>
+<td style="border: 1px solid #eef2f7;"><strong>192.168.1.28</strong></td>
+<td style="border: 1px solid #eef2f7;"><code>kamalio</code></td>
+<td style="border: 1px solid #eef2f7;">Servidor Proxy SIP y Balanceador de Carga</td>
+</tr>
+</table>
+
+<h4>Procedimiento de Configuración</h4>
+<p>
+En cada una de las tres máquinas virtuales, se editó el archivo de traducción local de nombres ejecutando el editor de texto a través del siguiente comando:
+</p>
+
+<pre>
+sudo nano /etc/hosts
+</pre>
+
+<p>
+Dentro de este archivo, se agregaron las líneas correspondientes a las direcciones IP estáticas y los nombres lógicos detallados en la tabla anterior. Esto permite que servicios como FreeSwitch y Kamailio utilicen nombres de host para establecer enlaces de señalización y sincronización en tiempo real.
+</p>
+
+<div style="margin-top:20px; text-align:center;">
+<img src="confighi3.JPG">
+<p class="meta" style="text-align:center">
+Figura 18. Actualización del archivo de hosts local para el balanceador de carga (Kamailio).
+</p>
+
+</div>
+
+<div class="grid" style="margin-top:20px">
+<div>
+<img src="confighi2.JPG">
+<p class="meta" style="text-align:center">
+Figura 17. Edición del archivo /etc/hosts aplicada en el segundo nodo de telefonía (FreeSwitch-1).
+</p>
+</div>
+
+<div>
+<img src="confighi.JPG" style="max-width:100%; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+<p class="meta" style="text-align:center">
+Figura 16. Asociación de IPs y nombres de host en el archivo de configuración del primer nodo (FreeSwitch-2).
+</p>
+</div>
+</div>
+
+<p style="margin-top:15px">
+Con la aplicación de estos cambios y su posterior guardado, el clúster cuenta con una capa de resolución de nombres interna sólida, rápida y tolerante a fallos de conectividad WAN.
+</p>
+</div>
+<section>
+<h2>Fase 5 – Creación de Cuenta y Generación de Token de Acceso en SignalWire</h2>
+
+<div class="card">
+<h3>Configuración de la Plataforma Cloud de SignalWire</h3>
+<p>
+Para integrar capacidades avanzadas de telecomunicaciones, aprovisionamiento e intercomunicación externa en la nube con los nodos de telefonía local, es indispensable contar con un espacio de trabajo en la plataforma <strong>SignalWire</strong>. Esta infraestructura proveerá los mecanismos de autenticación seguros y los SDKs requeridos para el clúster.
+</p>
+
+<h4>Pasos para la Creación de la Cuenta y Configuración Inicial:</h4>
+<ol>
+<li>Ingresar al portal web oficial de registro en <code>signalwire.com</code>.</li>
+<li>Completar el formulario de registro proporcionando el correo electrónico institucional o corporativo y definir una contraseña segura.</li>
+<li>Confirmar la cuenta mediante el enlace de verificación enviado a la bandeja de entrada del correo electrónico registrado.</li>
+<li>Crear o unirse a un espacio de trabajo (Space Name), configurando la URL personalizada del entorno (por ejemplo, <em>universidad-galileo.signalwire.com</em>).</li>
+</ol>
+
+---
+
+<h3>Generación del Token de Acceso Personal (Personal Access Token)</h3>
+<p>
+Los <strong>Personal Access Tokens (PATs)</strong> actúan como una alternativa de autenticación altamente segura en lugar de utilizar credenciales tradicionales expuestas en texto plano. Permiten que los nodos del sistema (como FreeSwitch) verifiquen la identidad lícita del clúster sin comprometer el correo o la contraseña del administrador.
+</p>
+
+<h4>Procedimiento de Generación del Token:</h4>
+<ol>
+<li>Iniciar sesión en el espacio de trabajo de SignalWire correspondiente.</li>
+<li>Hacer clic sobre el icono de usuario o el menú desplegable en la esquina superior derecha para dirigirse al apartado de <strong>Profile (Perfil)</strong>.</li>
+<li>En el menú lateral o de configuración personal, seleccionar la opción <strong>Personal Access Tokens</strong>.</li>
+<li>Hacer clic sobre el botón azul <strong>+ Add New</strong> situado en la parte superior derecha de la sección.</li>
+<li>Asignar un nombre identificativo para el token de desarrollo (por ejemplo, <code>PROYECT-TELCOM</code>) y confirmar su creación para obtener la cadena criptográfica.</li>
+</ol>
+
+<div style="margin-top:20px; text-align:center;">
+<img src="image-.JPG" style="max-width:100%; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+<p class="meta" style="text-align:center">
+Figura 19. Panel centralizado de SignalWire y confirmación del token generado exitosamente para el proyecto.
+</p>
+</div>
+
+<p style="margin-top:15px">
+Una vez creado el token <strong>PROYECT-TELCOM</strong>, este quedará registrado en el panel reflejando la fecha exacta de su emisión y su último uso, quedando completamente listo para ser inyectado dentro de los archivos de configuración de dependencias en nuestros servidores Debian.
+</p>
+</div>
+</section>
+<section>
+<h2>Fase 6 – Instalación y Verificación de los Nodos FreeSWITCH</h2>
+
+<!-- PARTE 1: REPOSITORIOS Y AUTENTICACIÓN -->
+<div class="card">
+<h3>Parte 1 – Aprovisionamiento del Sistema y Configuración del Repositorio</h3>
+<p>
+Para iniciar el despliegue de las instancias de comunicación, se requiere actualizar las bases de datos de paquetes locales en los dos nodos redundantes (<em>FreeSwitch-1</em> y <em>FreeSwitch-2</em>), instalar las dependencias criptográficas base e inyectar de manera segura el token generado en la plataforma SignalWire.
+</p>
+
+<h4>1. Actualización e instalación de utilidades base:</h4>
+<pre>
+sudo apt update
+sudo apt upgrade -y
+sudo apt install -y wget gnupg2 lsb-release
+</pre>
+
+<h4>2. Descarga de la llave criptográfica del repositorio:</h4>
+<p>
+Haciendo uso del <em>Personal Access Token (PAT)</em> validado en la fase anterior, se descarga el anillo de claves firmado:
+</p>
+<pre>
+TOKEN=pat_xxxxxxxxxxxxxxxxx
+
+wget --http-user=signalwire \
+--http-password=$TOKEN \
+-O /usr/share/keyrings/signalwire-freeswitch-repo.gpg \
+https://freeswitch.signalwire.com/repo/deb/debian-release/signalwire-freeswitch-repo.gpg
+</pre>
+
+<h4>3. Configuración del archivo de autenticación y agregado de orígenes:</h4>
+<p>
+Se genera el archivo de credenciales para APT protegiendo sus permisos lógicos, y se da de alta el repositorio oficial compatible con Debian 12:
+</p>
+<pre>
+echo "machine freeswitch.signalwire.com login signalwire password $TOKEN" | sudo tee /etc/apt/auth.conf.d/freeswitch.conf
+sudo chmod 600 /etc/apt/auth.conf.d/freeswitch.conf
+
+echo "deb [signed-by=/usr/share/keyrings/signalwire-freeswitch-repo.gpg] https://freeswitch.signalwire.com/repo/deb/debian-release/ $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/freeswitch.list
+sudo apt update
+</pre>
+</div>
+
+<!-- PARTE 2: INSTALACIÓN Y SERVICIO -->
+<div class="card">
+<h3>Parte 2 – Instalación de Binarios y Validación del Servicio Systemd</h3>
+<p>
+Una vez sincronizado el nuevo repositorio privado, se ejecuta la instalación completa de la suite junto con todos sus módulos nativos de procesamiento de medios VoIP. Posteriormente, se procede a habilitar e iniciar el demonio en segundo plano.
+</p>
+
+<h4>Comandos de ejecución:</h4>
+<pre>
+sudo apt install -y freeswitch-meta-all
+sudo systemctl enable freeswitch
+sudo systemctl start freeswitch
+sudo systemctl status freeswitch
+</pre>
+
+<p>
+La consulta al gestor de servicios del sistema (<code>systemd</code>) ratifica que ambos nodos se encuentran en estado de ejecución estable (<em>active (running)</em>), inicializando los procesos internos correctamente.
+</p>
+
+<div class="grid" style="margin-top:20px">
+<div>
+<img src="statusfreswM2.JPG">
+<p class="meta" style="text-align:center">
+Figura 20. Estado del servicio activo y asignación del PID en el nodo FreeSwitch-1.
+</p>
+</div>
+
+<div>
+<img src="statusfreswM3.JPG">
+<p class="meta" style="text-align:center">
+Figura 21. Estado del servicio activo en paralelo dentro del nodo redundante FreeSwitch-2.
+</p>
+</div>
+</div>
+</div>
+
+<!-- PARTE 3: CONSOLA Y PERFILES SIP -->
+<div class="card">
+<h3>Parte 3 – Acceso a la Consola CLI y Verificación de Perfiles Sofia SIP</h3>
+<p>
+El paso final del aprovisionamiento de la plataforma consiste en interactuar directamente con el motor de conmutación mediante la interfaz de línea de comandos integrada (<code>fs_cli</code>) para auditar el estado físico del stack de señalización Sofia.
+</p>
+
+<h4>Comandos utilizados en la terminal:</h4>
+<pre>
+fs_cli -r
+freeswitch@hostname> sofia status
+</pre>
+
+<p>
+Al ingresar a la interfaz interactiva, se lanza el diagnóstico de perfiles. Los resultados en las pantallas demuestran la inicialización impecable tanto del perfil <strong>internal</strong> (destinado al registro de extensiones locales) como del perfil <strong>external</strong> (orientado al tráfico con gateways externos y balanceadores), ambos reportando estado <strong>RUNNING</strong>.
+</p>
+
+<div class="grid" style="margin-top:20px">
+<div>
+<img src="sofiastatus_m3.JPG">
+<p class="meta" style="text-align:center">
+Figura 22. Consola interactiva y estado de perfiles Sofia en FreeSwitch-1.
+</p>
+</div>
+
+<div>
+<img src="sofiastatus_m2.JPG">
+<p class="meta" style="text-align:center">
+Figura 23. Consola interactiva y estado de perfiles Sofia en FreeSwitch-2.
+</p>
+</div>
+</div>
+
+<p style="margin-top:15px">
+Las tablas de alias locales mapean perfectamente las direcciones estáticas configuradas (<code>192.168.1.29</code> y <code>192.168.1.30</code>), concluyendo de manera exitosa la instalación del núcleo telefónico de alta disponibilidad.
+</p>
+</div>
+</section>
+<section>
+<h2>Fase 7 – Instalación y Configuración del Servidor Proxy SIP y Base de Datos Kamailio</h2>
+
+<!-- PARTE 1: APROVISIONAMIENTO Y MARIADB -->
+<div class="card">
+<h3>Parte 1 – Actualización del Entorno e Instalación del Motor de Base de Datos</h3>
+<p>
+Para estructurar la capa de enrutamiento dinámico, el balanceo de carga y la persistencia de datos del clúster, se procede a configurar el nodo centralizado <strong>Kamailio</strong> (IP: <code>192.168.1.28</code>). El primer bloque operativo requiere la puesta a punto del sistema y el despliegue del motor relacional MariaDB.
+</p>
+
+<h4>1. Conexión e infraestructura base:</h4>
+<pre>
+ssh root@192.168.1.28
+ping -c 4 google.com
+apt update && apt upgrade -y
+apt install -y gnupg2 wget curl lsb-release ca-certificates
+</pre>
+
+<h4>2. Despliegue y aseguramiento de MariaDB Server:</h4>
+<p>
+Se instala el servidor de base de datos y se ejecuta el script interactivo de endurecimiento (hardening) para restringir el acceso no autorizado:
+</p>
+<pre>
+apt install -y mariadb-server mariadb-client
+systemctl status mariadb
+mysql_secure_installation
+</pre>
+
+<p>
+Durante la ejecución del asistente de seguridad <code>mysql_secure_installation</code>, se aplicaron las siguientes directivas obligatorias:
+</p>
+<ul>
+<li><strong>Enter current password for root:</strong> Presionar [Enter] (vacío por defecto).</li>
+<li><strong>Switch to unix_socket authentication:</strong> <kbd>N</kbd></li>
+<li><strong>Change the root password?:</strong> <kbd>Y</kbd> (Definir credencial segura corporativa).</li>
+<li><strong>Remove anonymous users?:</strong> <kbd>Y</kbd></li>
+<li><strong>Disallow root login remotely?:</strong> <kbd>Y</kbd></li>
+<li><strong>Remove test database and access to it?:</strong> <kbd>Y</kbd></li>
+<li><strong>Reload privilege tables now?:</strong> <kbd>Y</kbd></li>
+</ul>
+</div>
+
+<!-- PARTE 2: REPOSITORIO E INSTALACIÓN DE KAMAILIO -->
+<div class="card">
+<h3>Parte 2 – Adición de Repositorios Oficiales y Despliegue de Módulos Kamailio</h3>
+<p>
+Debido a que los repositorios nativos de Debian suelen empaquetar versiones heredadas, se integra de forma directa la rama oficial estable <strong>Kamailio 5.8</strong> para garantizar compatibilidad absoluta con los módulos avanzados de MySQL y balanceo SIP.
+</p>
+
+<h4>Procedimiento de inyección de orígenes:</h4>
+<pre>
+# Agregar repositorio para Debian 12 (Bookworm)
+echo "deb http://deb.kamailio.org/kamailio58 bookworm main" > /etc/apt/sources.list.d/kamailio.list
+
+# Importar y parsear la llave pública GPG oficial
+wget -O- http://deb.kamailio.org/kamailiodebkey.gpg | gpg --dearmor > /usr/share/keyrings/kamailio.gpg
+
+# Sincronizar índices e instalar paquetes y extensiones dinámicas
+apt update
+apt install -y kamailio kamailio-mysql-modules kamailio-extra-modules
+</pre>
+</div>
+
+<!-- PARTE 3: VERIFICACIÓN DEL SERVICIO -->
+<div class="card">
+<h3>Parte 3 – Auditoría del Servicio y Árbol de Procesos Hijos</h3>
+<p>
+Para declarar completado el aprovisionamiento de la capa de balanceo, se verifica la versión instalada en el sistema mediante la flag nativa y se audita el estado operacional del demonio en la capa de inicialización del sistema.
+</p>
+
+<h4>Comandos de control:</h4>
+<pre>
+kamailio -v
+systemctl status kamailio
+</pre>
+
+<div style="margin-top:20px; text-align:center;">
+<img src="statuskamailio.JPG" style="max-width:100%; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1);">
+<p class="meta" style="text-align:center">
+Figura 24. Estado de ejecución del servicio kamailio y despliegue del árbol multiplexado de subprocesos (CGroup).
+</p>
+</div>
+
+<p style="margin-top:15px">
+Tal como se aprecia en el diagnóstico de la <strong>Figura 24</strong>, el estado del servicio se reporta como <strong>active (running)</strong>. La salida expone de manera correcta la distribución tranzada en memoria (<code>Memory: 17.0M</code>) y el árbol ramificado de subprocesos esclavos en el CGroup, encargados de escuchar de forma dedicada las solicitudes SIP en los sockets de red del clúster.
+</p>
+</div>
+</section>
+<!-- CONTINUACIÓN DE LA FASE 7 -->
+<div class="card">
+<h3>Parte 4 – Aprovisionamiento Automatizado del Esquema de Datos de Kamailio</h3>
+<p>
+Para dotar al proxy SIP de capacidades de enrutamiento dinámico, persistencia de ubicaciones (usrloc) y gestión de diálogos activos, se parametriza la utilidad interna <code>kamdbctl</code>. Esto evita la inserción manual de esquemas y automatiza el aprovisionamiento de tablas dentro del motor MariaDB.
+</p>
+
+<h4>1. Ajuste de directivas globales en kamctlrc:</h4>
+<p>
+Se edita el archivo de control maestro para enlazar la base de datos local y definir los mecanismos de autenticación interna:
+</p>
+<pre>
+nano /etc/kamailio/kamctlrc
+</pre>
+
+<p>
+Dentro del editor, se localizan y modifican las siguientes variables operacionales del sistema:
+</p>
+<ul>
+<li><code>SIP_DOMAIN=192.168.1.28</code> (Dominio de señalización del balanceador).</li>
+<li><code>DBENGINE=MYSQL</code> (Definición del motor compatible con MariaDB).</li>
+<li><code>DBHOST=localhost</code> (Instancia local del motor relacional).</li>
+<li><code>DBNAME=kamailio</code> (Nombre identificativo del esquema).</li>
+<li><code>DBRWUSER="kamailio"</code> (Usuario administrador de lectura y escritura).</li>
+<li><code>DBRWPW="Kamailio2026!"</code> (Credencial criptográfica para el usuario RW).</li>
+<li><code>DBROUSER="kamailioro"</code> (Usuario secundario con privilegios de solo lectura).</li>
+<li><code>DBROPW="Kamailio2026!"</code> (Credencial criptográfica para el usuario RO).</li>
+</ul>
+
+<h4>2. Creación e inyección del esquema de forma automatizada:</h4>
+<p>
+Una vez guardado el archivo anterior, se invoca el script de aprovisionamiento de Kamailio:
+</p>
+<pre>
+kamdbctl create
+</pre>
+<blockquote>
+<strong>Interacciones del Asistente:</strong><br>
+1. <em>MySQL password for root:</em> Ingresar la contraseña maestra asignada en el endurecimiento de MariaDB.<br>
+2. <em>Domain:</em> Confirmar la IP del balanceador (<code>192.168.1.28</code>).
+</blockquote>
+<p>
+El motor procesa de forma interna las consultas estructuradas DDL, desplegando secuencialmente los diccionarios de datos necesarios para el backend VoIP.
+</p>
+</div>
+
+<div class="card">
+<h3>Parte 5 – Auditoría de Persistencia y Verificación de Estructuras Relacionales</h3>
+<p>
+Como control de calidad y validación del almacenamiento, se accede a la consola nativa de la base de datos para certificar la existencia física del diccionario relacional e inspeccionar el volumen de tablas inyectadas.
+</p>
+
+<h4>Consultas de verificación SQL:</h4>
+<pre>
+mysql -u root -p
+MariaDB [(none)]> SHOW DATABASES;
+MariaDB [(none)]> USE kamailio;
+MariaDB [kamailio]> SHOW TABLES;
+</pre>
+
+<p>
+El motor confirma el éxito del despliegue estructurando un total de <strong>70 tablas operativas en el set de datos</strong>. A continuación, se detalla el listado completo indexado en memoria, garantizando la disponibilidad para las fases de enrutamiento subsiguientes:
+</p>
+
+<div class="grid" style="margin-top:20px">
+<div>
+<img src="mage_dbdc7a.png">
+<p class="meta" style="text-align:center">
+Figura 25. Primera sección del esquema Kamailio auditado en consola (Tablas acc a purplemap).
+</p>
+</div>
+
+<div>
+<img src="image_dbdc5e.png">
+<p class="meta" style="text-align:center">
+Figura 26. Cierre del diccionario relacional indexando las 70 estructuras activas del proxy SIP.
+</p>
+</div>
+</div>
+
+<p style="margin-top:15px">
+El despliegue del catálogo (que incluye tablas clave como <code>dispatcher</code> para balancear hacia los nodos FreeSWITCH, <code>location</code> para registrar los endpoints y <code>subscriber</code> para la gestión de usuarios) se reporta completamente íntegro, dejando el nodo Kamailio listo para la inyección de las reglas lógicas de enrutamiento de red.
+</p>
+</div>
+<section>
+<h2>Fase 8 – Instalación y Configuración del Cliente SIP Zoiper (Pruebas de Extensiones)</h2>
+
+<div class="card">
+<p>
+Para validar de manera práctica el funcionamiento integral del clúster de alta disponibilidad SIP (Kamailio + FreeSWITCH), se procede a instalar un softphone cliente en las máquinas de prueba. Se selecciona <strong>Zoiper5</strong> como aplicación transmisora/receptora, descargada directamente desde el <a href="https://www.zoiper.com/en/voip-softphone/download/current" target="_blank">sitio oficial de Zoiper</a>, con el objetivo de registrar extensiones SIP contra el nodo Kamailio (<code>192.168.1.28</code>) y verificar el establecimiento de llamadas entre dos endpoints distintos.
+</p>
+</div>
+
+<!-- PARTE 1: DESCOMPRESIÓN E INSTALACIÓN POR TERMINAL -->
+<div class="card">
+<h3>Parte 1 – Descompresión e Instalación por Terminal</h3>
+<p>
+Una vez descargado el paquete comprimido desde el sitio oficial de Zoiper, se procede a extraerlo y habilitarlo mediante línea de comandos.
+</p>
+
+<h4>1. Ubicarse en la carpeta de descargas:</h4>
+<p>
+Se abre la terminal y se navega hacia el directorio donde el navegador almacenó el paquete descargado:
+</p>
+<pre>
+cd /home/freddy/Descargas
+</pre>
+
+<h4>2. Extraer el paquete comprimido:</h4>
+<p>
+Se descomprime el contenido respetando la mayúscula inicial del nombre del archivo, utilizando el comodín para evitar escribir la versión completa:
+</p>
+<pre>
+tar -xf Zoiper*.tar.xz
+</pre>
+
+<h4>3. Entrar a la carpeta extraída:</h4>
+<p>
+Se accede al nuevo directorio generado tras la descompresión:
+</p>
+<pre>
+cd Zoiper5
+</pre>
+
+<h4>4. Dar permisos de ejecución:</h4>
+<p>
+Se otorgan al binario los permisos necesarios para que el sistema operativo permita su ejecución:
+</p>
+<pre>
+chmod +x Zoiper5
+</pre>
+
+<h4>5. Lanzar la aplicación:</h4>
+<p>
+Se ejecuta el programa para levantar la interfaz gráfica en el escritorio:
+</p>
+<pre>
+./Zoiper5
+</pre>
+</div>
+
+<!-- PARTE 2: CONFIGURACIÓN EN LA INTERFAZ GRÁFICA -->
+<div class="card">
+<h3>Parte 2 – Configuración en la Interfaz Gráfica</h3>
+<p>
+Con la aplicación ya en ejecución, se completa el asistente inicial para registrar la extensión SIP contra el servidor Kamailio.
+</p>
+
+<ol>
+<li><strong>Seleccionar la versión gratuita:</strong> en la primera pantalla, hacer clic en el enlace naranja <em>Continue as a Free user</em>.</li>
+<li><strong>Introducir las credenciales SIP:</strong> en el formulario de inicio de sesión, completar los campos:
+  <ul>
+  <li><code>Username / Login:</code> extensión seguida de la IP del servidor Kamailio (ej. <code>1000@192.168.1.28</code>).</li>
+  <li><code>Password:</code> contraseña asignada a la extensión en la base de datos.</li>
+  </ul>
+  Hacer clic en <strong>Login</strong>.
+</li>
+<li><strong>Confirmar el Hostname:</strong> Zoiper detecta automáticamente la IP <code>192.168.1.28</code>; se hace clic en el botón verde <strong>Next</strong>.</li>
+<li><strong>Omitir el Proxy Saliente:</strong> se deja en blanco la opción de <em>Outbound Proxy</em> y se presiona <strong>Skip</strong> o <strong>Next</strong>.</li>
+<li><strong>Seleccionar el protocolo de transporte:</strong> Zoiper prueba automáticamente los protocolos disponibles (UDP, TCP, TLS); al finalizar el escaneo y mostrar <strong>SIP TCP</strong> en color verde (<em>Found</em>), se hace clic en <strong>Next</strong>.</li>
+<li><strong>Prueba de audio y video (opcional):</strong> en la ventana de configuración de dispositivos, se presiona <strong>Skip</strong> para omitir el asistente de micrófono y altavoces.</li>
+</ol>
+
+<p>
+Al concluir el asistente, la pantalla principal de Zoiper muestra el indicador de la cuenta en color verde, confirmando el registro exitoso de la extensión contra el servidor Kamailio.
+</p>
+</div>
+
+<!-- PARTE 3: VERIFICACIÓN DE REGISTRO Y PRUEBA DE LLAMADAS -->
+<div class="card">
+<h3>Parte 3 – Verificación de Registro y Prueba de Llamadas entre Extensiones</h3>
+<p>
+Repitiendo el procedimiento de instalación y registro en dos máquinas virtuales distintas del clúster (<strong>Proyecto-Maquina2</strong> y <strong>Proyecto-Maquina3</strong>), se registran las extensiones <strong>1000</strong> y <strong>1001</strong> respectivamente contra el nodo Kamailio (<code>192.168.1.28</code>). Posteriormente se realiza una llamada de prueba entre ambas para validar el enrutamiento SIP a través del proxy y el establecimiento del canal de audio vía los nodos FreeSWITCH.
+</p>
+
+<div class="grid" style="margin-top:20px">
+<div>
+<img src="ZoiperMaquina2.JPG">
+<p class="meta" style="text-align:center">
+Figura 27. Extensión 1000 registrada en Proyecto-Maquina2, con historial de llamada realizada y recibida hacia la extensión 1001.
+</p>
+</div>
+
+<div>
+<img src="ZoiperMaquina3.JPG">
+<p class="meta" style="text-align:center">
+Figura 28. Extensión 1001 registrada en Proyecto-Maquina3, reflejando el mismo intercambio de llamadas con la extensión 1000.
+</p>
+</div>
+</div>
+
+<p style="margin-top:15px">
+Tal como se observa en las Figuras 27 y 28, ambos registros de llamadas (<em>Call to Phone (1001), answered</em> y <em>Call from Phone (1000), answered</em>) confirman que el enrutamiento SIP entre extensiones a través del clúster Kamailio–FreeSWITCH funciona correctamente, validando de forma exitosa la operatividad de la plataforma de alta disponibilidad implementada.
+</p>
+</div>
+</section>
+<section>
+<h2>Fase 9 – Diagrama de Arquitectura General de la Solución SIP</h2>
+
+<div class="card">
+<p>
+A manera de síntesis visual del clúster implementado, se presenta el siguiente diagrama de arquitectura que ilustra el flujo completo de señalización SIP entre los componentes desplegados: el cliente softphone <strong>Zoiper</strong>, el proxy/registrador <strong>Kamailio</strong> (<code>192.168.1.28</code>), la base de datos <strong>MariaDB</strong> encargada de la persistencia de usuarios y ubicaciones, y el par de servidores de medios <strong>FreeSWITCH</strong> (<code>192.168.1.29</code> y <code>192.168.1.30</code>) configurados en esquema de alta disponibilidad.
+</p>
+
+<img src="esquema.png">
+<p class="meta" style="text-align:center">
+Figura 29. Arquitectura general de la solución SIP: flujo de registro (REGISTER), enrutamiento de llamadas (INVITE) y esquema de balanceo/failover entre los nodos FreeSWITCH.
+</p>
+
+<h4>Descripción del flujo</h4>
+<ol>
+<li><strong>Registro (REGISTER):</strong> el cliente Zoiper envía una solicitud SIP REGISTER sobre el puerto 5060 hacia Kamailio, quien actúa como SIP Registrar. Kamailio persiste este registro en MariaDB, específicamente en la tabla <code>subscriber</code> (usuarios SIP) y la tabla <code>location</code> (ubicación y contactos del endpoint).</li>
+<li><strong>Consulta de ubicación:</strong> ante cada nueva solicitud, Kamailio consulta MariaDB para verificar la ubicación registrada del usuario destino antes de enrutar la llamada.</li>
+<li><strong>Invitación de llamada (INVITE):</strong> un segundo cliente Zoiper envía un mensaje INVITE hacia Kamailio, quien opera ahora como SIP Proxy/Router, recibiendo la solicitud y determinando el nodo de destino según balanceo y disponibilidad.</li>
+<li><strong>Enrutamiento hacia FreeSWITCH:</strong> Kamailio reenvía el INVITE hacia <strong>FreeSWITCH 1</strong> (<code>192.168.1.29</code>), servidor de medios primario encargado del procesamiento de llamadas, IVR, colas, conferencias y grabación.</li>
+<li><strong>Balanceo y respaldo (Failover):</strong> en caso de indisponibilidad del nodo primario, el tráfico se redirige automáticamente hacia <strong>FreeSWITCH 2</strong> (<code>192.168.1.30</code>), que opera como servidor de respaldo garantizando la continuidad del servicio y la alta disponibilidad del clúster.</li>
+</ol>
+
+<p>
+Este esquema resume de manera gráfica la interacción entre los protocolos de señalización (REGISTER, INVITE), la capa de persistencia de datos y el mecanismo de redundancia entre los nodos de telefonía, consolidando la arquitectura cliente-servidor implementada a lo largo del proyecto.
+</p>
+</div>
+</section>
+<section>
+<h2>Fase 10 – Video Demostrativo del Proyecto</h2>
+
+<div class="card">
+<p>
+Como evidencia final del funcionamiento integral de la solución de alta disponibilidad SIP, se presenta un video demostrativo que recopila las pruebas realizadas sobre el clúster completo: el registro de extensiones mediante Zoiper, el establecimiento de llamadas a través del proxy Kamailio, la persistencia de datos en MariaDB y el procesamiento de las llamadas en los nodos FreeSWITCH.
+</p>
+
+<div style="text-align:center;padding:30px 0">
+<a href="https://youtu.be/wH4lTQMartc" target="_blank" style="display:inline-flex;align-items:center;gap:12px;background:linear-gradient(135deg,#ff0000,#cc0000);color:#fff;text-decoration:none;font-weight:700;font-size:17px;padding:16px 32px;border-radius:50px;box-shadow:0 6px 20px rgba(255,0,0,0.35);transition:transform 0.2s">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+Ver Video Demostrativo en YouTube
+</a>
+</div>
+
+<p class="meta" style="text-align:center">
+Figura 30. Video demostrativo del funcionamiento del clúster SIP (Kamailio, MariaDB y FreeSWITCH) con pruebas de registro y llamadas entre extensiones.
+</p>
+</div>
+</section>
+<section>
+<h2>Conclusiones</h2>
+<div class="card">
+<ul>
+<li>Se implementó exitosamente una plataforma de Alta Disponibilidad SIP sobre tres máquinas virtuales con Debian 12, demostrando que es posible construir un clúster de telefonía IP redundante utilizando exclusivamente herramientas de código abierto.</li>
+<li>La integración de Kamailio como proxy y registrador SIP, respaldado por MariaDB para la persistencia de usuarios y ubicaciones, permitió centralizar de forma eficiente la autenticación y el enrutamiento dinámico de las llamadas hacia los nodos de procesamiento.</li>
+<li>El esquema de balanceo y respaldo (failover) entre los dos servidores FreeSWITCH garantizó la continuidad del servicio de voz, confirmando que ante la eventual caída de un nodo primario, la plataforma es capaz de mantener la disponibilidad de las comunicaciones.</li>
+<li>Las pruebas realizadas con el cliente softphone Zoiper, registrando y estableciendo llamadas entre las extensiones 1000 y 1001, validaron el funcionamiento correcto de toda la cadena de señalización SIP, desde el registro inicial (REGISTER) hasta el establecimiento completo de la llamada (INVITE).</li>
+<li>El desarrollo de este proyecto permitió reforzar competencias prácticas en virtualización, administración de sistemas Linux, configuración de bases de datos relacionales y despliegue de servicios de telefonía IP, consolidando los conocimientos teóricos adquiridos en el curso de Telecomunicaciones III.</li>
+</ul>
+</div>
+</section>
+<section>
+<h2>Recomendaciones</h2>
+<div class="card">
+<ul>
+<li>Implementar mecanismos de cifrado (TLS y SRTP) en las comunicaciones SIP y de audio del clúster, con el fin de proteger la señalización y el contenido de las llamadas frente a posibles interceptaciones en la red.</li>
+<li>Configurar un sistema de monitoreo activo (por ejemplo, Zabbix o Nagios) sobre los nodos Kamailio y FreeSWITCH, que permita detectar de forma temprana caídas de servicio y agilizar el proceso de failover automático.</li>
+<li>Establecer políticas de respaldo periódico (backups) de la base de datos MariaDB, dado que almacena la información crítica de usuarios, ubicaciones y configuración del enrutamiento del clúster.</li>
+<li>Documentar y estandarizar contraseñas robustas y únicas para cada extensión SIP, evitando el uso de credenciales genéricas o de prueba en entornos que puedan exponerse a redes externas.</li>
+<li>Ampliar la solución incorporando un tercer nodo FreeSWITCH o balanceadores adicionales, con el objetivo de escalar horizontalmente la capacidad del clúster ante un eventual crecimiento en el volumen de llamadas concurrentes.</li>
+<li>Realizar pruebas de carga y estrés sobre la plataforma antes de un despliegue en producción, para validar el comportamiento del sistema bajo condiciones reales de tráfico de voz.</li>
+</ul>
+</div>
+</section>
+<footer>
+Telecomunicaciones III – Universidad Galileo IDEA – Freddy Alejandro Velásquez Soto
+</footer>
+
+</div>
+
+</body>
+</html>
